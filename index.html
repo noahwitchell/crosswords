@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14171c">
+<title>Crosswords</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="library">
+  <header class="lib-head"><h1>Crosswords</h1><button id="copyNotes" class="btn" disabled>Copy clue flags</button></header>
+  <div id="cards"></div>
+  <footer>Clues by Claude. Answers drawn from <a href="https://www.spreadthewordlist.com" target="_blank" rel="noopener">spread the word(list)</a>, used under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</footer>
+</section>
+<section id="play" hidden>
+  <header class="bar">
+    <button id="back" class="btn" aria-label="Back to all puzzles">‹ Puzzles</button>
+    <div id="title"></div>
+    <button id="timer" class="btn mono" aria-label="Pause">0:00</button>
+    <button id="listBtn" class="btn">Clues</button>
+    <button id="helpBtn" class="btn">Help</button>
+  </header>
+  <div id="boardWrap"><div id="board"></div></div>
+  <div id="clueBar">
+    <button id="prev" aria-label="Previous clue">‹</button>
+    <button id="clue"><b></b><span></span></button>
+    <button id="flag" aria-label="Flag this clue">⚑</button>
+    <button id="next" aria-label="Next clue">›</button>
+  </div>
+  <div id="lists"><div><h2>Across</h2><ol id="listA"></ol></div><div><h2>Down</h2><ol id="listD"></ol></div></div>
+  <div id="keys"></div>
+</section>
+<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
