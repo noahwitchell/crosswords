@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#14171c">
 <title>Crosswords</title>
 <link rel="manifest" href="manifest.json">
@@ -15,6 +15,8 @@
 <body>
 <section id="library">
   <header class="lib-head"><h1>Crosswords</h1><span class="acts"><button id="setBtn" class="btn">Settings</button> <button id="copyNotes" class="btn" disabled>Copy clue flags</button></span></header>
+  <button id="nextBtn" class="btn main"></button>
+  <p id="left"></p>
   <div id="cards"></div>
   <footer>Clues by Claude. Answers drawn from <a href="https://www.spreadthewordlist.com" target="_blank" rel="noopener">spread the word(list)</a>, used under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</footer>
 </section>
@@ -30,7 +32,7 @@
   <div id="clueBar">
     <button id="prev" aria-label="Previous clue">‹</button>
     <button id="clue"><b></b><span></span></button>
-    <button id="flag" aria-label="Flag this clue">⚑</button>
+    <button id="flag" aria-label="Flag this clue"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M5 2h2v20H5zM8 3h12l-3.5 5L20 13H8z"/></svg></button>
     <button id="next" aria-label="Next clue">›</button>
   </div>
   <div id="lists"><div><h2>Across</h2><ol id="listA"></ol></div><div><h2>Down</h2><ol id="listD"></ol></div></div>

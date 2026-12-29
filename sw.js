@@ -1,5 +1,5 @@
 // Network-first so updates show up right away; cache is the offline fallback.
-const CACHE = 'crosswords-v2';
+const CACHE = 'crosswords-v3';
 self.addEventListener('install', () => self.skipWaiting());
 // Other apps share this web address, so only clear this app's own old caches.
 self.addEventListener('activate', e => e.waitUntil(
