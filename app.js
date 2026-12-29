@@ -1,7 +1,8 @@
 'use strict';
 const $=q=>document.querySelector(q), N=15;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('xw.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('xw.'+k,JSON.stringify(v))}catch{}}};
-let P=[],p,st,cells=[],cur=0,dir='A',tick=null,flags=store.get('flags',{});
+let P=[],p,st,cells=[],cur=0,dir='A',tick=null,flags=store.get('flags',{}),opt={night:false,red:true,...store.get('opt',{})};
+const night=()=>document.documentElement.classList.toggle('night',opt.night);night();
 const fmt=s=>{const h=s/3600|0,m=(s/60|0)%60,x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 const blank=()=>({f:Array(N*N).fill(''),bad:[],shown:[],t:0,done:false,helped:false});
 const load=id=>store.get('p.'+id,null)||blank();
@@ -14,7 +15,7 @@ function library(){
     const s=load(z.id),sol=z.grid.join(''),tot=[...sol].filter(c=>c!=='#').length,n=s.f.filter(Boolean).length;
     const b=document.createElement('button');b.className='card'+(s.done?' done':'');
     const c=document.createElement('canvas');c.width=c.height=N*12;const g=c.getContext('2d');
-    for(let i=0;i<N*N;i++){g.fillStyle=sol[i]==='#'?'#1b1e24':s.done?'#f2c86f':s.f[i]?'#9cc3ea':'#fbf8f1';g.fillRect(i%N*12,(i/N|0)*12,11.5,11.5)}
+    for(let i=0;i<N*N;i++){g.fillStyle=sol[i]==='#'?(opt.night?'#0a0c0f':'#1b1e24'):s.done?(opt.night?'#b98a2e':'#f2c86f'):s.f[i]?(opt.night?'#4f7ea8':'#9cc3ea'):opt.night?'#3a4350':'#fbf8f1';g.fillRect(i%N*12,(i/N|0)*12,11.5,11.5)}
     const t=document.createElement('strong');t.textContent=z.title;const m=document.createElement('small');
     m.textContent=s.done?`Solved ${fmt(s.t)}`:n?`${Math.round(n/tot*100)}% filled, ${fmt(s.t)}`:z.level;
     b.append(c,t,m);b.onclick=()=>open(z.id);return b}));
@@ -42,7 +43,7 @@ function index(){
 const word=()=>p.at[dir][cur];
 function draw(){
   const w=word(),inw=new Set(w.c);
-  cells.forEach((d,i)=>{if(p.sol[i]==='#')return;d.lastChild.data=st.f[i];d.className='c'+(i===cur?' on':inw.has(i)?' w':'')+(st.bad.includes(i)?' bad':'')+(st.shown.includes(i)?' shown':'')});
+  cells.forEach((d,i)=>{if(p.sol[i]==='#')return;d.lastChild.data=st.f[i];d.className='c'+(i===cur?' on':inw.has(i)?' w':'')+(st.bad.includes(i)||opt.red&&st.f[i]&&st.f[i]!==p.sol[i]?' bad':'')+(st.shown.includes(i)?' shown':'')});
   $('#clue b').textContent=w.n+w.d;$('#clue span').textContent=w.clue;$('#clue').classList.toggle('long',w.clue.length>58);
   $('#flag').classList.toggle('set',!!flags[key(w)]);
   for(const d of 'AD')for(const v of p.words[d]){v.li.classList.toggle('full',v.c.every(i=>st.f[i]));const s=v===w;if(s&&!v.li.classList.contains('sel')){const box=v.li.closest('div');box.scrollTop=v.li.offsetTop-box.offsetTop-box.clientHeight/2}v.li.classList.toggle('sel',s)}
@@ -98,10 +99,13 @@ function hide(){$('#veil').hidden=true;onClose=null}
 $('#veil').onclick=e=>{if(e.target.id==='veil'){const f=onClose;hide();f&&f()}};
 let tt;function toast(m){$('#toast').textContent=m;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),2200)}
 const S=['Letter','Word','Puzzle'];
+const settings=()=>{const row=(k,l)=>[`${l}: ${opt[k]?'On':'Off'}`,()=>{opt[k]=!opt[k];store.set('opt',opt);night();p?draw():library();settings()}];
+  sheet('Settings','',[row('night','Night mode'),row('red','Wrong letters in red'),['Close',()=>{},'main']])};
+$('#setBtn').onclick=settings;
 $('#helpBtn').onclick=()=>{
   const over=['Start over',()=>sheet('Start over?','This clears every letter and resets the timer.',[['Clear the puzzle',()=>{const id=p.id;store.set('p.'+id,blank());stop0();open(id)}],['Keep going',()=>{},'main']])];
-  if(st.done)return sheet('Solved',p.note,[over,['Close',()=>{},'main']]);
-  sheet('Help','',['Check for mistakes',S.map(s=>[s,()=>check(s)]),'Reveal the answer',S.map(s=>[s,()=>s==='Puzzle'?sheet('Reveal everything?','This finishes the puzzle for you.',[['Reveal the puzzle',()=>reveal(s)],['Not yet',()=>{},'main']]):reveal(s)]),over,['Close',()=>{},'main']])};
+  if(st.done)return sheet('Solved',p.note,[over,['Settings',settings],['Close',()=>{},'main']]);
+  sheet('Help','',['Check for mistakes',S.map(s=>[s,()=>check(s)]),'Reveal the answer',S.map(s=>[s,()=>s==='Puzzle'?sheet('Reveal everything?','This finishes the puzzle for you.',[['Reveal the puzzle',()=>reveal(s)],['Not yet',()=>{},'main']]):reveal(s)]),over,['Settings',settings],['Close',()=>{},'main']])};
 function stop0(){clearInterval(tick);tick=null;p=null}
 $('#flag').onclick=()=>{const w=word(),k=key(w),set=v=>()=>{if(v)flags[k]={v,clue:w.clue};else delete flags[k];store.set('flags',flags);draw();toast(v?'Flagged':'Flag removed')};
   sheet('Flag this clue',`${w.n}${w.d}: ${w.clue}`,[...['Too hard or obscure','Too easy','Wrong or confusing','Love this one'].map(v=>[v,set(v)]),...(flags[k]?[['Remove flag',set(null)]]:[]),['Cancel',()=>{},'main']])};
